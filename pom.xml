@@ -214,7 +214,7 @@
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-cors-plugin</artifactId>
-        <version>3.5-RC3</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
@@ -254,7 +254,7 @@
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-http3-flupke</artifactId>
-        <version>1.2</version>
+        <version>1.3</version>
       </dependency>
       <dependency>
         <groupId>io.github.robaho</groupId>
