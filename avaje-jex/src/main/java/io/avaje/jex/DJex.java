@@ -63,7 +63,7 @@ final class DJex implements Jex {
       plugin.apply(this);
     }
     routing.addAll(beanScope.list(Routing.HttpService.class));
-    beanScope.list(HttpFilter.class).forEach(this::filter);
+    beanScope.listByPriority(HttpFilter.class).forEach(this::filter);
     beanScope.getOptional(JsonService.class).ifPresent(this::jsonService);
     beanScope.getOptional(HttpsConfigurator.class).ifPresent(config()::httpsConfig);
     beanScope.getOptional(HttpServerProvider.class).ifPresent(config()::serverProvider);
