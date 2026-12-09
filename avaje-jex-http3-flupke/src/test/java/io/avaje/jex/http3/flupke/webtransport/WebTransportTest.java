@@ -49,6 +49,8 @@ class WebTransportTest {
       (Http3Client)
           Http3Client.newBuilder()
               .disableCertificateCheck()
+              .enableDatagram()
+              .enableReliableStreamReset()
               .sslContext(ssl.sslConfigurator().getSSLContext())
               .build();
 
