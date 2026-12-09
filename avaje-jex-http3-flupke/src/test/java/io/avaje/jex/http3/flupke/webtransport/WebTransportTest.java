@@ -29,6 +29,7 @@ import io.avaje.jex.Jex;
 import io.avaje.jex.Jex.Server;
 import io.avaje.jex.http3.flupke.FlupkeJexPlugin;
 import io.avaje.jex.http3.flupke.webtransport.WebTransportEvent.BiStream;
+import io.avaje.jex.http3.flupke.webtransport.WebTransportEvent.Open;
 import io.avaje.jex.ssl.SslPlugin;
 import tech.kwik.flupke.Http3Client;
 import tech.kwik.flupke.HttpError;
@@ -40,6 +41,7 @@ class WebTransportTest {
 
   private URI localhost = URI.create("https://localhost:8080/");
   private Server jex;
+  private final CountDownLatch serverOpen = new CountDownLatch(1);
   private static SslPlugin ssl =
       SslPlugin.create(
           s ->
@@ -49,6 +51,8 @@ class WebTransportTest {
       (Http3Client)
           Http3Client.newBuilder()
               .disableCertificateCheck()
+              .enableDatagram()
+              .enableReliableStreamReset()
               .sslContext(ssl.sslConfigurator().getSSLContext())
               .build();
 
@@ -62,7 +66,9 @@ class WebTransportTest {
   @Test
   void testBasicBidirectionalEcho() throws Exception {
     var webTransport =
-        FlupkeJexPlugin.create().webTransport("/echo", b -> b.onBiDirectionalStream(this::echo));
+        FlupkeJexPlugin.create()
+            .webTransport(
+                "/echo", b -> b.onOpen(this::serverOpened).onBiDirectionalStream(this::echo));
 
     jex =
         Jex.create()
@@ -93,6 +99,7 @@ class WebTransportTest {
 
     Session session = clientSessionFactory.createSession(localhost.resolve("/echo"));
     session.open();
+    awaitServerOpen();
 
     WebTransportStream bidirectionalStream = session.createBidirectionalStream();
     String message = "Hello, WebTransport!";
@@ -117,7 +124,8 @@ class WebTransportTest {
             .webTransport(
                 "/uni",
                 b ->
-                    b.onUniDirectionalStream(
+                    b.onOpen(this::serverOpened)
+                        .onUniDirectionalStream(
                         stream -> {
                           try (stream) {
                             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -139,6 +147,7 @@ class WebTransportTest {
 
     Session session = clientSessionFactory.createSession(localhost.resolve("/uni"));
     session.open();
+    awaitServerOpen();
 
     OutputStream uniStream = session.createUnidirectionalStream().getOutputStream();
     String message = "Unidirectional message";
@@ -149,6 +158,18 @@ class WebTransportTest {
     assertEquals(message, receivedMessage.get());
 
     session.close();
+  }
+
+  private void serverOpened(Open event) {
+    serverOpen.countDown();
+  }
+
+  /**
+   * Flupke answers the WebTransport CONNECT before the server session is open, and resets any
+   * client stream that arrives in that window, so wait for the server side to open first.
+   */
+  private void awaitServerOpen() throws InterruptedException {
+    assertTrue(serverOpen.await(5, TimeUnit.SECONDS), "server session not opened");
   }
 
   private final void startServer(FlupkeJexPlugin webTransport) {
@@ -192,7 +213,8 @@ class WebTransportTest {
             .webTransport(
                 "/server-uni",
                 b ->
-                    b.onBiDirectionalStream(
+                    b.onOpen(this::serverOpened)
+                        .onBiDirectionalStream(
                         stream -> {
                           try {
                             // Read client request
@@ -236,6 +258,7 @@ class WebTransportTest {
         });
 
     session.open();
+    awaitServerOpen();
 
     // Send request
     WebTransportStream biStream = session.createBidirectionalStream();
@@ -299,7 +322,8 @@ class WebTransportTest {
             .webTransport(
                 "/server-close",
                 b ->
-                    b.onBiDirectionalStream(
+                    b.onOpen(this::serverOpened)
+                        .onBiDirectionalStream(
                         stream -> {
                           try (stream) {
                             // Read request
@@ -327,6 +351,7 @@ class WebTransportTest {
         });
 
     session.open();
+    awaitServerOpen();
 
     WebTransportStream stream = session.createBidirectionalStream();
     stream.getOutputStream().write("trigger close".getBytes());
@@ -346,7 +371,8 @@ class WebTransportTest {
             .webTransport(
                 "/multi-stream",
                 b ->
-                    b.onBiDirectionalStream(
+                    b.onOpen(this::serverOpened)
+                        .onBiDirectionalStream(
                         stream -> {
                           streamCount.incrementAndGet();
                           this.echo(stream);
@@ -362,6 +388,7 @@ class WebTransportTest {
 
     Session session = clientSessionFactory.createSession(localhost.resolve("/multi-stream"));
     session.open();
+    awaitServerOpen();
 
     int numStreams = 5;
     for (int i = 0; i < numStreams; i++) {
@@ -382,7 +409,9 @@ class WebTransportTest {
   @Test
   void testLargeDataTransfer() throws Exception {
     var webTransport =
-        FlupkeJexPlugin.create().webTransport("/large", b -> b.onBiDirectionalStream(this::echo));
+        FlupkeJexPlugin.create()
+            .webTransport(
+                "/large", b -> b.onOpen(this::serverOpened).onBiDirectionalStream(this::echo));
 
     startServer(webTransport);
 
@@ -394,6 +423,7 @@ class WebTransportTest {
 
     Session session = clientSessionFactory.createSession(localhost.resolve("/large"));
     session.open();
+    awaitServerOpen();
 
     // Send 1MB of data
     byte[] largeData = new byte[1024 * 1024];
@@ -423,7 +453,8 @@ class WebTransportTest {
             .webTransport(
                 "/test-path",
                 b ->
-                    b.onBiDirectionalStream(
+                    b.onOpen(this::serverOpened)
+                        .onBiDirectionalStream(
                         stream -> {
                           receivedPath.set(stream.path());
                           try (stream) {
@@ -444,6 +475,7 @@ class WebTransportTest {
     Session session =
         clientSessionFactory.createSession(localhost.resolve("/test-path?param=value"));
     session.open();
+    awaitServerOpen();
 
     WebTransportStream stream = session.createBidirectionalStream();
     stream.getOutputStream().write("test".getBytes());
@@ -466,7 +498,8 @@ class WebTransportTest {
             .webTransport(
                 "/concurrent",
                 b ->
-                    b.onBiDirectionalStream(
+                    b.onOpen(this::serverOpened)
+                        .onBiDirectionalStream(
                         stream -> {
                           processedStreams.incrementAndGet();
                           this.echo(stream);
@@ -482,6 +515,7 @@ class WebTransportTest {
 
     Session session = clientSessionFactory.createSession(localhost.resolve("/concurrent"));
     session.open();
+    awaitServerOpen();
 
     int numStreams = 10;
     List<Thread> threads = new ArrayList<>();
