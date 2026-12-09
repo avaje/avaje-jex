@@ -18,6 +18,7 @@ import java.security.cert.Certificate;
 import java.util.List;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 import java.util.jar.Manifest;
 
@@ -86,7 +87,8 @@ class PemApiSupportTests {
       try (var stream = Files.walk(classesPath)) {
         for (var file : (Iterable<Path>) stream.filter(Files::isRegularFile)::iterator) {
           var entryPath = classesPath.relativize(file).toString().replace(File.separatorChar, '/');
-          if ("module-info.class".equals(entryPath)) {
+          if ("module-info.class".equals(entryPath)
+              || JarFile.MANIFEST_NAME.equalsIgnoreCase(entryPath)) {
             continue;
           }
           jos.putNextEntry(new JarEntry(entryPath));
