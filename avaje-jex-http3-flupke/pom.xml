@@ -5,12 +5,12 @@
   <parent>
     <groupId>io.avaje</groupId>
     <artifactId>avaje-jex-parent</artifactId>
-    <version>3.6</version>
+    <version>3.7</version>
   </parent>
   <name>avaje-jex-http3-flupke</name>
   <artifactId>avaje-jex-http3-flupke</artifactId>
   <description>Flupke backed jdk.httpserver implementation</description>
-  <version>1.2</version>
+  <version>1.3</version>
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
   </properties>
@@ -18,12 +18,12 @@
     <dependency>
       <groupId>tech.kwik</groupId>
       <artifactId>flupke</artifactId>
-      <version>0.9.4</version>
+      <version>0.9.6</version>
     </dependency>
     <dependency>
       <groupId>tech.kwik</groupId>
       <artifactId>kwik</artifactId>
-      <version>0.10.10</version>
+      <version>0.12.5</version>
     </dependency>
     <dependency>
       <groupId>io.avaje</groupId>

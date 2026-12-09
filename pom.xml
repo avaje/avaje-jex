@@ -12,7 +12,7 @@
   <groupId>io.avaje</groupId>
   <artifactId>avaje-jex-parent</artifactId>
   <name>avaje-jex-parent</name>
-  <version>3.7-RC4</version>
+  <version>3.7</version>
   <packaging>pom</packaging>
 
   <scm>
@@ -21,18 +21,18 @@
   </scm>
 
   <properties>
-    <project.build.outputTimestamp>2026-10-26T21:21:48Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-09T20:14:28Z</project.build.outputTimestamp>
     <nexus.staging.autoReleaseAfterClose>true</nexus.staging.autoReleaseAfterClose>
     <jackson.version>2.23.0</jackson.version>
     <surefire.useModulePath>false</surefire.useModulePath>
     <maven.compiler.release>21</maven.compiler.release>
     <maven.compiler.proc>full</maven.compiler.proc>
     <avaje.config.version>5.2</avaje.config.version>
-    <avaje.inject.version>12.7</avaje.inject.version>
-    <avaje.jsonb.version>3.16</avaje.jsonb.version>
-    <avaje.http.version>3.12.1</avaje.http.version>
+    <avaje.inject.version>12.8</avaje.inject.version>
+    <avaje.jsonb.version>3.17</avaje.jsonb.version>
+    <avaje.http.version>3.13</avaje.http.version>
     <avaje.metrics.version>10.4</avaje.metrics.version>
-    <avaje.validator.version>2.18</avaje.validator.version>
+    <avaje.validator.version>2.19</avaje.validator.version>
     <avaje.record.builder.version>1.4</avaje.record.builder.version>
     <avaje.spi.version>2.17</avaje.spi.version>
     <avaje.prisms.version>2.2</avaje.prisms.version>
@@ -50,8 +50,8 @@
     <module>avaje-jex-test</module>
     <module>avaje-jex-ssl</module>
     <module>avaje-jex-websockets</module>
-    <!-- <module>avaje-jex-http3-flupke</module>
-    <module>avaje-jex-grizzly-spi</module> -->
+    <module>avaje-jex-http3-flupke</module>
+    <module>avaje-jex-grizzly-spi</module>
   </modules>
 
   <dependencyManagement>
@@ -204,12 +204,12 @@
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-test</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
@@ -219,37 +219,37 @@
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-file-upload</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-websocket</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-freemarker</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-mustache</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-htmx</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-static-content</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
         <artifactId>avaje-jex-ssl</artifactId>
-        <version>3.7-RC4</version>
+        <version>3.7</version>
       </dependency>
       <dependency>
         <groupId>io.avaje</groupId>
