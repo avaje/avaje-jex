@@ -23,7 +23,7 @@
   <properties>
     <project.build.outputTimestamp>2026-12-09T20:14:28Z</project.build.outputTimestamp>
     <nexus.staging.autoReleaseAfterClose>true</nexus.staging.autoReleaseAfterClose>
-    <jackson.version>2.23.0</jackson.version>
+    <jackson.version>2.23.1</jackson.version>
     <surefire.useModulePath>false</surefire.useModulePath>
     <maven.compiler.release>21</maven.compiler.release>
     <maven.compiler.proc>full</maven.compiler.proc>
@@ -295,7 +295,7 @@
         <plugin>
           <groupId>io.avaje</groupId>
           <artifactId>openapi-maven-plugin</artifactId>
-          <version>3.12.1</version>
+          <version>3.13</version>
           <executions>
             <execution>
               <id>main</id>
